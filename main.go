@@ -48,6 +48,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	listed := len(cities)
+	dropUnmeasured(cities, rtt)
+	if len(cities) == 0 {
+		log.Fatal("no pings match the servers list")
+	}
+	log.Printf("dropped %d of %d cities without pings", listed-len(cities), listed)
 	tree, st, err := build(*geo, cities, rtt)
 	if err != nil {
 		log.Fatal(err)
@@ -131,8 +137,8 @@ func loadRTT(path string, cities map[string]city) (map[[2]string]uint16, error) 
 	}
 	defer c.Close()
 
+	// Some dumps have a header row and some don't; a header never matches a server id, so it is skipped below.
 	samples := map[[2]string][]float64{}
-	header := true
 	for {
 		row, err := r.Read()
 		if err == io.EOF {
@@ -140,10 +146,6 @@ func loadRTT(path string, cities map[string]city) (map[[2]string]uint16, error) 
 		}
 		if err != nil {
 			return nil, err
-		}
-		if header {
-			header = false
-			continue
 		}
 		src, ok1 := cities[row[0]]
 		dst, ok2 := cities[row[1]]
@@ -161,6 +163,20 @@ func loadRTT(path string, cities map[string]city) (map[[2]string]uint16, error) 
 		out[k] = uint16(min(math.Round(v[len(v)/2]), math.MaxUint16))
 	}
 	return out, nil
+}
+
+// dropUnmeasured removes cities without any RTT, so no IP range is assigned to a city with an empty record.
+func dropUnmeasured(cities map[string]city, rtt map[[2]string]uint16) {
+	measured := map[string]bool{}
+	for pair := range rtt {
+		measured[pair[0]] = true
+		measured[pair[1]] = true
+	}
+	for id, c := range cities {
+		if !measured[c.name] {
+			delete(cities, id)
+		}
+	}
 }
 
 func records(cities map[string]city, rtt map[[2]string]uint16) map[string]mmdbtype.Map {

@@ -15,17 +15,20 @@ curl -LO https://github.com/yeganemehr/latency-mmdb/releases/latest/download/lat
 ## Build
 
 ```sh
-curl -LO https://wp-public-data.s3.amazonaws.com/pings/pings-2020-07-19-2020-07-20.csv.gz
+curl -LO https://wp-public-data.s3.amazonaws.com/pings/2026-01-01.csv.gz
 curl -LO https://wp-public-data.s3.amazonaws.com/pings/servers-2020-07-19.csv
 curl -LO https://download.db-ip.com/free/dbip-city-lite-$(date +%Y-%m).csv.gz
 
-go run . -pings pings-2020-07-19-2020-07-20.csv.gz \
+go run . -pings 2026-01-01.csv.gz \
          -servers servers-2020-07-19.csv \
          -geo dbip-city-lite-$(date +%Y-%m).csv.gz \
          -out latency.mmdb
 ```
 
 About 1 minute and 1 GB RAM; produces a ~55 MB file.
+
+The 2020 servers list is the newest one available for the 2026 pings. Listed cities without
+pings are dropped, and pings from servers missing from the list are ignored.
 
 ## Record
 

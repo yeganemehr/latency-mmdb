@@ -20,12 +20,12 @@ jobs:
 
       - name: Download data
         run: |
-          curl -fsSLO https://wp-public-data.s3.amazonaws.com/pings/pings-2020-07-19-2020-07-20.csv.gz
+          curl -fsSLO https://wp-public-data.s3.amazonaws.com/pings/2026-01-01.csv.gz
           curl -fsSLO https://wp-public-data.s3.amazonaws.com/pings/servers-2020-07-19.csv
           curl -fsSL -o dbip.csv.gz "https://download.db-ip.com/free/dbip-city-lite-$(date -u +%Y-%m).csv.gz"
 
       - name: Build
-        run: go run . -pings pings-2020-07-19-2020-07-20.csv.gz -servers servers-2020-07-19.csv -geo dbip.csv.gz -out latency.mmdb
+        run: go run . -pings 2026-01-01.csv.gz -servers servers-2020-07-19.csv -geo dbip.csv.gz -out latency.mmdb
 
       - name: Release
         env:

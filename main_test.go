@@ -40,6 +40,7 @@ func TestBuild(t *testing.T) {
 "1","Frankfurt","Frankfurt","Frankfurt","Hesse","Germany","HE","3","50.11","8.68"
 "2","London","London","London","England","United Kingdom","EN","3","51.51","-0.13"
 "3","Singapore","Singapore","Singapore","","Singapore","","5","1.35","103.82"
+"4","Berlin","Berlin","Berlin","","Germany","BE","3","52.52","13.40"
 `)
 	pings := writeFile(t, "pings.csv.gz", `"source","destination","timestamp","min","avg","max","mdev"
 "1","2","t","10","14","20","1"
@@ -65,6 +66,10 @@ func TestBuild(t *testing.T) {
 	rtt, err := loadRTT(pings, cities)
 	if err != nil {
 		t.Fatal(err)
+	}
+	dropUnmeasured(cities, rtt)
+	if len(cities) != 3 {
+		t.Fatalf("cities = %v, want Berlin dropped", cities)
 	}
 	tree, st, err := build(geo, cities, rtt)
 	if err != nil {
@@ -112,5 +117,18 @@ func TestBuild(t *testing.T) {
 		if db.Lookup(netip.MustParseAddr(ip)).Found() {
 			t.Fatalf("%s should not be found", ip)
 		}
+	}
+}
+
+func TestLoadRTTWithoutHeader(t *testing.T) {
+	cities := map[string]city{"1": {name: "Frankfurt"}, "2": {name: "London"}}
+	pings := writeFile(t, "pings.csv", "1,2,2026-01-01 00:00:10,10,14,20,1\n")
+
+	rtt, err := loadRTT(pings, cities)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rtt[pairKey("Frankfurt", "London")]; got != 14 {
+		t.Fatalf("rtt = %d, want 14", got)
 	}
 }
